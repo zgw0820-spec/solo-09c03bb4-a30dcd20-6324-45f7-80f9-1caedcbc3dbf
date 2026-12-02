@@ -1,11 +1,20 @@
 services:
   faultlog:
     build: ./app
+    image: faultlog-local:latest
     ports:
       - "8000:8000"
+    environment:
+      DATA_DIR: /data
     volumes:
-      - faultdata:/data   # 日志、元数据、临时文件都在这个卷里
+      - faultdata:/data   # 日志 faults.dat、meta.dat/meta.tmp 都在这个卷里
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; raise SystemExit(0 if urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3).status == 200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 8s
 
 volumes:
   faultdata:
