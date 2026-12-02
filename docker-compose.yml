@@ -1,0 +1,11 @@
+services:
+  faultlog:
+    build: ./app
+    ports:
+      - "8000:8000"
+    volumes:
+      - faultdata:/data   # 日志、元数据、临时文件都在这个卷里
+    restart: unless-stopped
+
+volumes:
+  faultdata:
